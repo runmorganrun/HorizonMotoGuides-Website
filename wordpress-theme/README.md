@@ -84,7 +84,7 @@ If the separate **Maintenance** plugin is installed, deactivate it so the two do
 
 ## 8. Mountain Passes pages
 
-Each of the 29 mountain passes has its own public page at `/pass/<name>/`, laid out like the Top Routes pages. A pass page shows the road and range, the status badge, a description, a stats bar (summit elevation, the towns it connects, typical season), a photo with its credit, the pass's history, and links to the next higher and lower passes. The list of all passes is at `/passes/`, highest first, with filter buttons for Open, Advisory and Closed. It is linked from the footer under Top Routes and from the private dashboard.
+Each of the 29 mountain passes has its own public page at `/pass/<name>/`, laid out like the Top Routes pages. A pass page shows the road and range, the status badge, a description, a stats bar (summit elevation, the towns it connects, typical season), a photo with its credit, the pass's history, and links to the next higher and lower passes. The list of all passes is at `/passes/`, highest first, with filter buttons for Open, Advisory and Closed. It is linked from **Passes** in the main menu (between Booking and Blog), from the footer under Top Routes, and from the private dashboard. The theme adds the Passes menu item once when you update; you can move or remove it in **Appearance → Menus** like any other item, and it won't be added back.
 
 To edit a pass, go to **Mountain Passes** and open it. The **Pass details** box holds every field. Changing **Status** updates the pass page, the list and the dashboard together. Use **Status note** for short updates like "Closed for winter, reopens late May".
 

@@ -794,7 +794,11 @@ function hm_import_demo_content() {
 						'menu-item-type'      => 'post_type',
 						'menu-item-status'    => 'publish',
 					) );
+					if ( 'booking' === $key ) {
+						hm_add_passes_menu_item( $menu_id );
+					}
 				}
+				update_option( 'hm_menu_passes_added', 1 );
 			}
 			$locations['primary'] = $menu_id;
 			set_theme_mod( 'nav_menu_locations', $locations );
@@ -859,6 +863,66 @@ add_action( 'init', function () {
 		hm_fill_pass_content();
 		update_option( 'hm_pass_content_filled', HM_VERSION );
 	}
+}, 30 );
+
+/**
+ * Add a "Passes" item (linking to the /passes/ list) to a menu, right after Booking,
+ * or before Blog if there is no Booking item. Does nothing if the menu already has one.
+ */
+function hm_add_passes_menu_item( $menu_id ) {
+	$items = wp_get_nav_menu_items( $menu_id, array( 'post_status' => 'any' ) );
+	$items = is_array( $items ) ? $items : array();
+	foreach ( $items as $item ) {
+		if ( 'post_type_archive' === $item->type && 'hm_pass' === $item->object ) {
+			return false;
+		}
+	}
+	$top      = array_values( array_filter( $items, function ( $item ) {
+		return ! (int) $item->menu_item_parent;
+	} ) );
+	$position = 0;
+	foreach ( $top as $item ) {
+		if ( 'booking' === sanitize_title( $item->title ) ) {
+			$position = (int) $item->menu_order + 1;
+			break;
+		}
+	}
+	if ( ! $position ) {
+		foreach ( $top as $item ) {
+			if ( (int) $item->object_id === (int) get_option( 'page_for_posts' ) || 'blog' === sanitize_title( $item->title ) ) {
+				$position = (int) $item->menu_order;
+				break;
+			}
+		}
+	}
+	if ( $position ) {
+		// Make room: shift every item at or after the new position down one place.
+		foreach ( $items as $item ) {
+			if ( (int) $item->menu_order >= $position ) {
+				wp_update_post( array( 'ID' => $item->ID, 'menu_order' => (int) $item->menu_order + 1 ) );
+			}
+		}
+	}
+	$id = wp_update_nav_menu_item( $menu_id, 0, array(
+		'menu-item-title'    => 'Passes',
+		'menu-item-type'     => 'post_type_archive',
+		'menu-item-object'   => 'hm_pass',
+		'menu-item-status'   => 'publish',
+		'menu-item-position' => $position,
+	) );
+	return ! is_wp_error( $id );
+}
+
+/* Existing sites: add Passes to the main menu once. If you remove it later, it stays removed. */
+add_action( 'init', function () {
+	if ( get_option( 'hm_menu_passes_added' ) ) {
+		return;
+	}
+	$locations = get_nav_menu_locations();
+	if ( ! empty( $locations['primary'] ) ) {
+		hm_add_passes_menu_item( $locations['primary'] );
+	}
+	update_option( 'hm_menu_passes_added', 1 );
 }, 30 );
 
 /** Convert demo meta to _hm_ keys; "photo" becomes a stock image URL. */

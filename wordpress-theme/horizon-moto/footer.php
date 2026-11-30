@@ -21,7 +21,7 @@ $fb     = hm_setting( 'facebook' );
 			<div>
 				<h4>Explore</h4>
 				<div class="footer-links">
-					<?php foreach ( array_slice( $links, 0, 5 ) as $link ) : ?>
+					<?php foreach ( array_slice( $links, 0, 6 ) as $link ) : ?>
 						<a href="<?php echo esc_url( $link[0] ); ?>"><?php echo esc_html( $link[1] ); ?></a>
 					<?php endforeach; ?>
 				</div>

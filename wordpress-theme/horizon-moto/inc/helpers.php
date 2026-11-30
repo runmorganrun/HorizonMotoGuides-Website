@@ -123,7 +123,10 @@ function hm_menu_links() {
 			if ( (int) $item->menu_item_parent ) {
 				continue;
 			}
-			$is_current = (int) $item->object_id === $current_id && 'custom' !== $item->type;
+			$is_current = (int) $item->object_id === $current_id && 'post_type' === $item->type;
+			if ( 'post_type_archive' === $item->type && ( is_post_type_archive( $item->object ) || is_singular( $item->object ) ) ) {
+				$is_current = true;
+			}
 			if ( (int) $item->object_id === (int) get_option( 'page_for_posts' ) && ( is_singular( 'post' ) || is_category() ) ) {
 				$is_current = true;
 			}
@@ -134,12 +137,14 @@ function hm_menu_links() {
 	$fallback = array(
 		array( hm_page_url( 'tours' ), 'Tours' ),
 		array( hm_page_url( 'booking' ), 'Booking' ),
+		array( get_post_type_archive_link( 'hm_pass' ), 'Passes' ),
 		array( hm_blog_url(), 'Blog' ),
 		array( hm_page_url( 'guides' ), 'Guides' ),
 		array( hm_page_url( 'suggest' ), 'Suggest a Ride' ),
 	);
 	foreach ( $fallback as $link ) {
-		$links[] = array( $link[0], $link[1], false );
+		$is_current = 'Passes' === $link[1] && ( is_post_type_archive( 'hm_pass' ) || is_singular( 'hm_pass' ) );
+		$links[] = array( $link[0], $link[1], $is_current );
 	}
 	return $links;
 }
