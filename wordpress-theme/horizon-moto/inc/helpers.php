@@ -40,6 +40,17 @@ function hm_image_url( $post_id, $size = 'large' ) {
 	return $url ? $url : hm_stock_photo( 'mountains' );
 }
 
+/** CSS modifier for a pass status: 'open', 'warn' or 'closed'. */
+function hm_status_class( $status ) {
+	return 'Advisory' === $status ? 'warn' : ( 'Closed' === $status ? 'closed' : 'open' );
+}
+
+/** First sentence of a text, for cards. */
+function hm_first_sentence( $text ) {
+	$text = trim( (string) $text );
+	return preg_match( '/^.+?[.!?](?=\s|$)/u', $text, $m ) ? $m[0] : $text;
+}
+
 /** Stock photos used by the original design (Unsplash). */
 function hm_stock_photo( $name, $width = 900 ) {
 	$photos = array(

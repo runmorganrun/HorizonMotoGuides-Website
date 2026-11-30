@@ -39,14 +39,13 @@ add_action( 'init', function () {
 		'menu_position'      => 7,
 	) );
 
-	register_post_type( 'hm_pass', array(
-		'labels'             => hm_labels( 'Mountain Pass', 'Mountain Passes' ),
-		'public'             => false,
-		'publicly_queryable' => false,
-		'show_ui'            => true,
-		'supports'           => array( 'title' ),
-		'menu_icon'          => 'dashicons-flag',
-		'menu_position'      => 8,
+	register_post_type( 'hm_pass', $common + array(
+		'labels'        => hm_labels( 'Mountain Pass', 'Mountain Passes' ),
+		'public'        => true,
+		'has_archive'   => 'passes',
+		'rewrite'       => array( 'slug' => 'pass', 'with_front' => false ),
+		'menu_icon'     => 'dashicons-flag',
+		'menu_position' => 8,
 	) );
 } );
 
@@ -110,6 +109,16 @@ add_action( 'manage_hm_tour_posts_custom_column', function ( $col, $id ) {
 		echo (int) get_post_field( 'menu_order', $id );
 	}
 }, 10, 2 );
+
+/* Front end: the /passes/ list shows every pass, highest first. */
+add_action( 'pre_get_posts', function ( $query ) {
+	if ( ! is_admin() && $query->is_main_query() && $query->is_post_type_archive( 'hm_pass' ) ) {
+		$query->set( 'posts_per_page', -1 );
+		$query->set( 'meta_key', '_hm_elevation' );
+		$query->set( 'orderby', 'meta_value_num' );
+		$query->set( 'order', 'DESC' );
+	}
+} );
 
 /* Default admin sorting: passes by elevation, tours/routes/guides by Order. */
 add_action( 'pre_get_posts', function ( $query ) {

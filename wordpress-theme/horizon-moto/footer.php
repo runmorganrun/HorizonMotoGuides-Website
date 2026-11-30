@@ -33,6 +33,9 @@ $fb     = hm_setting( 'facebook' );
 						<?php foreach ( $routes as $route ) : ?>
 							<a href="<?php echo esc_url( get_permalink( $route ) ); ?>"><?php echo esc_html( get_the_title( $route ) ); ?></a>
 						<?php endforeach; ?>
+						<?php if ( post_type_exists( 'hm_pass' ) && wp_count_posts( 'hm_pass' )->publish ) : ?>
+							<a class="orange" href="<?php echo esc_url( get_post_type_archive_link( 'hm_pass' ) ); ?>">All mountain passes →</a>
+						<?php endif; ?>
 					</div>
 				</div>
 			<?php endif; ?>

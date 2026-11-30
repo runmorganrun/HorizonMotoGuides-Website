@@ -37,7 +37,7 @@ This theme is the Horizon Moto Guides site rebuilt for WordPress. It looks the s
 | Tours (name, price, type, region, description, "i" tooltip, photo, order) | **Tours** in the admin menu |
 | Top Routes (the footer list and each route's page) | **Top Routes** |
 | Guides | **Guides** |
-| Mountain pass statuses on the dashboard (Open / Advisory / Closed) | **Mountain Passes** |
+| Mountain passes: status (Open / Advisory / Closed), description, history, photo, season | **Mountain Passes** |
 | Blog articles and categories | **Posts** |
 | Home page hero, stats, pricing cards, "Why ride with us", testimonials | **Pages → Home**, in the "Home page sections" box below the editor |
 | Page titles and intro text (Tours, Booking, Guides, Blog, Suggest a Ride) | **Pages →** that page. The title is the big heading and the page text is the intro under it. |
@@ -81,3 +81,13 @@ To see the page as visitors do, use **Maintenance mode ON → Preview maintenanc
 Visitors get an HTTP 503 "back soon" response, so search engines won't drop your pages. Saving a change to maintenance mode clears the LiteSpeed page cache automatically, so visitors never get a stale copy of either the maintenance page or the live site.
 
 If the separate **Maintenance** plugin is installed, deactivate it so the two don't conflict.
+
+## 8. Mountain Passes pages
+
+Each of the 29 mountain passes has its own public page at `/pass/<name>/`, laid out like the Top Routes pages. A pass page shows the road and range, the status badge, a description, a stats bar (summit elevation, the towns it connects, typical season), a photo with its credit, the pass's history, and links to the next higher and lower passes. The list of all passes is at `/passes/`, highest first, with filter buttons for Open, Advisory and Closed. It is linked from the footer under Top Routes and from the private dashboard.
+
+To edit a pass, go to **Mountain Passes** and open it. The **Pass details** box holds every field. Changing **Status** updates the pass page, the list and the dashboard together. Use **Status note** for short updates like "Closed for winter, reopens late May".
+
+**Photos:** each pass starts with a freely licensed photo from Wikimedia Commons, and its credit appears on the photo. The license requires that credit, so keep it. To use your own photo, set the pass's **Featured image** and clear the **Photo credit** field.
+
+When you update an existing site to this theme version, the descriptions, history, seasons and photos are added to your existing passes automatically. Only empty fields are filled, so nothing you have edited is overwritten. **Run import / repair** does the same.

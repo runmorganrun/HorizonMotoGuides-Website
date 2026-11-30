@@ -23,8 +23,8 @@
       var group = filter.closest("[data-filter-group]");
       group.querySelectorAll(".filter").forEach(function (button) { button.classList.toggle("active", button === filter); });
       var kind = group.dataset.filterGroup;
-      var key = kind === "tour" ? "type" : "category";
-      document.querySelectorAll(kind === "tour" ? ".tour-card" : ".blog-card").forEach(function (card) {
+      var key = { tour: "type", pass: "status" }[kind] || "category";
+      document.querySelectorAll("." + (kind === "tour" || kind === "pass" ? kind : "blog") + "-card").forEach(function (card) {
         card.hidden = filter.dataset.filter !== "All" && card.dataset[key] !== filter.dataset.filter;
       });
     }

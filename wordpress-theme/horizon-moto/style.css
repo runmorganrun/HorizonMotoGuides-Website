@@ -2,7 +2,7 @@
 Theme Name: Horizon Moto Guides
 Theme URI: https://github.com/runmorganrun/HorizonMotoGuides-Website
 Description: Custom theme for Horizon Moto Guides: guided motorcycle tours in the Colorado Rockies. Tours, routes, guides, mountain passes and page sections are editable in WordPress admin.
-Version: 1.1.0
+Version: 1.2.0
 Requires at least: 6.0
 Requires PHP: 7.4
 Text Domain: horizon-moto
@@ -310,4 +310,35 @@ a.card-image { display: block; }
   .maint-units { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .maint-unit { padding: 14px 4px 11px; }
   .maint-unit span { font-size: 8.5px; letter-spacing: .6px; }
+}
+
+/* Mountain Passes: list (/passes/) and pass pages */
+.muted { color: var(--muted); }
+.pass-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid rgba(57,201,138,.35); border-radius: 4px; background: rgba(57,201,138,.12); color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+.pass-status:before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pass-status.warn { border-color: rgba(255,193,7,.35); background: rgba(255,193,7,.12); color: #ffc53d; }
+.pass-status.closed { border-color: rgba(240,82,82,.35); background: rgba(240,82,82,.12); color: #ff6b6b; }
+.pass-card { display: flex; flex-direction: column; transition: border-color .2s, transform .2s; }
+.pass-card:hover { border-color: #505763; transform: translateY(-2px); }
+.pass-card .card-image .pass-status { position: absolute; top: 14px; left: 14px; background-color: rgba(14,16,19,.88); }
+.pass-card .card-body { display: flex; flex: 1; flex-direction: column; }
+.pass-card .pass-more { margin-top: auto; padding-top: 14px; font-size: 11px; font-weight: 700; }
+.pass-disclaimer { margin: 34px 0 0; font-size: 12px; text-align: center; }
+.pass-status-line { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 0 16px; font-size: 12px; }
+.pass-stats strong { font-size: 18px; }
+.pass-stats > div { flex: 1; min-width: 0; }
+.pass-figure { position: relative; margin: 0; }
+.pass-figure .route-image { height: 100%; }
+.pass-figure figcaption { position: absolute; right: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 4px 8px; border-radius: 4px; background: rgba(14,16,19,.78); color: #c5cad1; font-size: 10px; }
+.pass-figure figcaption a:hover { color: var(--orange); }
+.pass-history p { margin: 12px 0 0; color: #c1c8d1; font-size: 13px; line-height: 1.75; }
+.pass-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; }
+.pass-nav a { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 11px; }
+.pass-nav a strong { font-family: var(--serif); font-size: 16px; }
+.pass-nav a.next { text-align: right; }
+.pass-nav a:hover { border-color: var(--orange); }
+.dashboard .status-row a:hover { color: var(--orange); }
+@media (max-width: 680px) {
+  .pass-stats { flex-direction: column; gap: 16px; }
+  .pass-nav a strong { font-size: 14px; }
 }

@@ -734,11 +734,16 @@ function hm_import_demo_content() {
 				'post_title'  => $item['title'],
 				'post_name'   => isset( $item['slug'] ) ? $item['slug'] : '',
 				'menu_order'  => $i,
-				'meta_input'  => hm_demo_meta( $item['meta'], 'routes' === $key ? 1200 : 900 ),
+				'meta_input'  => hm_demo_meta( 'passes' === $key ? hm_pass_content_for( $item['title'] ) + $item['meta'] : $item['meta'], 'routes' === $key ? 1200 : 900 ),
 			) );
 			$made += $id ? 1 : 0;
 		}
 		$report[] = sprintf( 'Added %d %s.', $made, $label );
+	}
+
+	$filled = hm_fill_pass_content();
+	if ( $filled ) {
+		$report[] = sprintf( 'Added descriptions, history and photos to %d mountain passes (empty fields only).', $filled );
 	}
 
 	// Blog articles: only when the site has no posts besides the default "Hello world!".
@@ -807,6 +812,54 @@ function hm_import_demo_content() {
 	update_option( 'hm_demo_imported', 1 );
 	return $report;
 }
+
+/** Description, history, photo etc. for a pass, by title (see inc/pass-content.php). */
+function hm_pass_content_for( $title ) {
+	$content = hm_pass_content();
+	return isset( $content[ $title ] ) ? $content[ $title ] : array();
+}
+
+/**
+ * Fill empty pass fields from inc/pass-content.php. Never overwrites anything already set,
+ * and skips the photo when the pass has a Featured Image. Returns how many passes changed.
+ */
+function hm_fill_pass_content() {
+	if ( ! post_type_exists( 'hm_pass' ) || ! function_exists( 'hm_pass_content' ) ) {
+		return 0;
+	}
+	$by_slug = array();
+	foreach ( hm_pass_content() as $title => $fields ) {
+		$by_slug[ sanitize_title( $title ) ] = $fields;
+	}
+	$changed = 0;
+	$passes  = get_posts( array( 'post_type' => 'hm_pass', 'post_status' => 'any', 'posts_per_page' => -1 ) );
+	foreach ( $passes as $pass ) {
+		$fields = hm_pass_content_for( $pass->post_title );
+		if ( ! $fields && isset( $by_slug[ $pass->post_name ] ) ) {
+			$fields = $by_slug[ $pass->post_name ];
+		}
+		if ( has_post_thumbnail( $pass->ID ) || '' !== (string) get_post_meta( $pass->ID, '_hm_image_url', true ) ) {
+			unset( $fields['image_url'], $fields['photo_credit'], $fields['photo_credit_url'] );
+		}
+		$did = false;
+		foreach ( $fields as $key => $value ) {
+			if ( '' === (string) get_post_meta( $pass->ID, '_hm_' . $key, true ) ) {
+				update_post_meta( $pass->ID, '_hm_' . $key, $value );
+				$did = true;
+			}
+		}
+		$changed += $did ? 1 : 0;
+	}
+	return $changed;
+}
+
+/* Fill pass content once after a theme update, so existing sites get it without re-running the import. */
+add_action( 'init', function () {
+	if ( get_option( 'hm_pass_content_filled' ) !== HM_VERSION ) {
+		hm_fill_pass_content();
+		update_option( 'hm_pass_content_filled', HM_VERSION );
+	}
+}, 30 );
 
 /** Convert demo meta to _hm_ keys; "photo" becomes a stock image URL. */
 function hm_demo_meta( $meta, $width ) {

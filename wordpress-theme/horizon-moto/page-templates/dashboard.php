@@ -45,11 +45,11 @@ $actions  = array(
 				<?php endif; ?>
 				<div class="panel">
 					<h3>△ &nbsp; Active High-Pass Route Status</h3>
-					<p class="muted"><?php echo esc_html( count( $passes ) ); ?> paved passes above 10,000 ft · edit under Mountain Passes</p>
+					<p class="muted"><?php echo esc_html( count( $passes ) ); ?> paved passes above 10,000 ft · edit under Mountain Passes · <a class="orange" href="<?php echo esc_url( get_post_type_archive_link( 'hm_pass' ) ); ?>">public list</a></p>
 					<div class="status-list">
 						<?php foreach ( $passes as $p ) : $status = hm_meta( 'status', $p->ID, 'Open' ); ?>
 							<div class="status-row">
-								<span><strong>⌖ &nbsp; <?php echo esc_html( get_the_title( $p ) ); ?></strong><br><small class="muted"><?php echo esc_html( hm_meta( 'road', $p->ID ) ); ?> &nbsp; · &nbsp; <?php echo esc_html( number_format_i18n( (int) hm_meta( 'elevation', $p->ID, 0 ) ) ); ?> ft</small></span>
+								<span><strong>⌖ &nbsp; <a href="<?php echo esc_url( get_permalink( $p ) ); ?>"><?php echo esc_html( get_the_title( $p ) ); ?></a></strong><br><small class="muted"><?php echo esc_html( hm_meta( 'road', $p->ID ) ); ?> &nbsp; · &nbsp; <?php echo esc_html( number_format_i18n( (int) hm_meta( 'elevation', $p->ID, 0 ) ) ); ?> ft</small></span>
 								<span class="status<?php echo 'Advisory' === $status ? ' warn' : ( 'Closed' === $status ? ' closed' : '' ); ?>"><?php echo esc_html( $status ); ?></span>
 							</div>
 						<?php endforeach; ?>

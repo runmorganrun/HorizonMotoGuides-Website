@@ -57,7 +57,16 @@ function hm_field_groups() {
 			'fields' => array(
 				array( 'elevation', 'Elevation (feet)', 'number', 'Numbers only, e.g. 12095. The dashboard list is sorted by this.' ),
 				array( 'road', 'Road', 'text', 'e.g. SH 82' ),
-				array( 'status', 'Status', 'select', 'Shown on the private dashboard.', array( 'Open', 'Advisory', 'Closed' ) ),
+				array( 'status', 'Status', 'select', 'Shown on the pass page, the Mountain Passes list and the private dashboard.', array( 'Open', 'Advisory', 'Closed' ) ),
+				array( 'status_note', 'Status note', 'text', 'Optional. Shown under the status, e.g. Closed for winter, reopens late May.' ),
+				array( 'range', 'Range label', 'text', 'Shown above the title with the road, e.g. Sawatch Range · Continental Divide' ),
+				array( 'connects', 'Connects', 'text', 'e.g. Twin Lakes ↔ Aspen' ),
+				array( 'season', 'Typical season', 'text', 'e.g. Late May – Oct, or Year-round, weather permitting' ),
+				array( 'description', 'Description', 'textarea', 'The introduction at the top of the pass page. The first sentence is also used on the Mountain Passes list.' ),
+				array( 'history', 'History', 'textarea', 'Shown next to the photo. Leave a blank line between paragraphs.' ),
+				array( 'image_url', 'Image URL', 'text', $image_help ),
+				array( 'photo_credit', 'Photo credit', 'text', 'Required for Wikimedia Commons photos, e.g. Photo: Jane Doe / Wikimedia Commons, CC BY-SA 4.0. Clear it if you use your own photo.' ),
+				array( 'photo_credit_url', 'Photo credit link', 'text', 'Optional link for the credit (the photo\'s Commons page).' ),
 			),
 		),
 		'post'     => array(
@@ -196,7 +205,7 @@ add_action( 'save_post', function ( $post_id, $post ) {
 			$value = '' === trim( $raw ) ? '' : (string) absint( $raw );
 		} elseif ( 'select' === $type ) {
 			$value = in_array( $raw, $field[4], true ) ? $raw : $field[4][0];
-		} elseif ( 'image_url' === $name ) {
+		} elseif ( in_array( $name, array( 'image_url', 'photo_credit_url' ), true ) ) {
 			$value = esc_url_raw( $raw );
 		} else {
 			$value = sanitize_text_field( $raw );
