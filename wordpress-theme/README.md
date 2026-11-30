@@ -45,6 +45,7 @@ This theme is the Horizon Moto Guides site rebuilt for WordPress. It looks the s
 | Dashboard tiles, advisory notice, policies | **Pages → Mission Telemetry & Fleet Control** |
 | Header and footer menu | **Appearance → Menus** (Main menu) |
 | Contact details, social links, form email | **Appearance → Customize → Horizon Moto Settings** |
+| Passes list page text (label, heading, introduction, note) | **Appearance → Customize → Horizon Moto Settings → Mountain Passes page** |
 
 **Display order:** tours, routes and guides appear in the order set by **Order** in the "Page Attributes" box on each item's edit screen, lowest number first. The home page shows the first 4 tours.
 
@@ -85,6 +86,8 @@ If the separate **Maintenance** plugin is installed, deactivate it so the two do
 ## 8. Mountain Passes pages
 
 Each of the 29 mountain passes has its own public page at `/pass/<name>/`, laid out like the Top Routes pages. A pass page shows the road and range, the status badge, a description, a stats bar (summit elevation, the towns it connects, typical season), a photo with its credit, the pass's history, and links to the next higher and lower passes. The list of all passes is at `/passes/`, highest first, with filter buttons for Open, Advisory and Closed. It is linked from **Passes** in the main menu (between Booking and Blog), from the footer under Top Routes, and from the private dashboard. The theme adds the Passes menu item once when you update; you can move or remove it in **Appearance → Menus** like any other item, and it won't be added back.
+
+To change the text on the Passes list page (the label, heading, introduction and the note under the cards), go to **Appearance → Customize → Horizon Moto Settings → Mountain Passes page**. In the introduction, `{count}` shows the current number of passes.
 
 To edit a pass, go to **Mountain Passes** and open it. The **Pass details** box holds every field. Changing **Status** updates the pass page, the list and the dashboard together. Use **Status note** for short updates like "Closed for winter, reopens late May".
 

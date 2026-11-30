@@ -27,6 +27,16 @@ function hm_customizer_settings() {
 				'facebook'    => array( 'Facebook URL', '', 'url' ),
 			),
 		),
+		'passes'  => array(
+			'title'       => 'Mountain Passes page',
+			'description' => 'Text on the Passes page (/passes/). To see your changes, click Passes in the menu of the preview on the right. Each pass\'s own text is edited under Mountain Passes.',
+			'settings'    => array(
+				'passes_eyebrow' => array( 'Small label', 'Above 10,000 ft', 'text', 'The orange label above the heading.' ),
+				'passes_title'   => array( 'Heading', 'Colorado’s Paved Mountain Passes', 'text', '' ),
+				'passes_intro'   => array( 'Introduction', '{count} paved passes above 10,000 ft, from Trail Ridge Road to the New Mexico border. Each one has its own page with the story behind it, a photo and its current status.', 'textarea', 'Type {count} where you want the number of passes to appear. It updates automatically.' ),
+				'passes_note'    => array( 'Note under the passes', 'Statuses are a guide only. Always check cotrip.org for current closures and chain laws before you ride.', 'textarea', 'cotrip.org becomes a link automatically. Leave blank to hide the note.' ),
+			),
+		),
 		'forms'   => array(
 			'title'    => 'Form emails',
 			'settings' => array(
@@ -43,8 +53,9 @@ add_action( 'customize_register', function ( $wp_customize ) {
 	) );
 	foreach ( hm_customizer_settings() as $section_id => $section ) {
 		$wp_customize->add_section( 'hm_' . $section_id, array(
-			'title' => $section['title'],
-			'panel' => 'hm_panel',
+			'title'       => $section['title'],
+			'panel'       => 'hm_panel',
+			'description' => isset( $section['description'] ) ? $section['description'] : '',
 		) );
 		foreach ( $section['settings'] as $key => $s ) {
 			$sanitize = 'sanitize_text_field';

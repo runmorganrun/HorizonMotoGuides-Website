@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HM_VERSION', '1.2.1' );
+define( 'HM_VERSION', '1.2.2' );
 define( 'HM_DIR', get_template_directory() );
 
 require HM_DIR . '/inc/helpers.php';

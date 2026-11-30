@@ -1,6 +1,7 @@
 <?php
 /**
  * Mountain Passes list (/passes/). All passes, highest first, filterable by status.
+ * Page text is edited in Appearance → Customize → Horizon Moto Settings → Mountain Passes page.
  */
 get_header();
 $counts = array( 'Open' => 0, 'Advisory' => 0, 'Closed' => 0 );
@@ -13,13 +14,16 @@ while ( have_posts() ) {
 	}
 	$passes[] = get_post();
 }
+// Page text: Appearance → Customize → Horizon Moto Settings → Mountain Passes page.
+$intro = str_replace( '{count}', number_format_i18n( count( $passes ) ), hm_setting( 'passes_intro' ) );
+$note  = str_replace( 'cotrip.org', '<a class="orange" href="https://www.cotrip.org" target="_blank" rel="noopener">cotrip.org</a>', esc_html( hm_setting( 'passes_note' ) ) );
 ?>
 <main>
 	<section class="page-hero">
 		<div class="shell">
-			<span class="eyebrow">Above 10,000 ft</span>
-			<h1 class="page-title">Colorado’s Paved Mountain Passes</h1>
-			<p class="subhead"><?php echo esc_html( count( $passes ) ); ?> paved passes above 10,000 ft, from Trail Ridge Road to the New Mexico border. Each one has its own page with the story behind it, a photo and its current status.</p>
+			<?php if ( hm_setting( 'passes_eyebrow' ) ) : ?><span class="eyebrow"><?php echo esc_html( hm_setting( 'passes_eyebrow' ) ); ?></span><?php endif; ?>
+			<h1 class="page-title"><?php echo esc_html( hm_setting( 'passes_title' ) ); ?></h1>
+			<?php if ( $intro ) : ?><p class="subhead"><?php echo esc_html( $intro ); ?></p><?php endif; ?>
 		</div>
 	</section>
 	<section class="section compact">
@@ -50,7 +54,7 @@ while ( have_posts() ) {
 			<?php else : ?>
 				<p class="empty-state">No mountain passes yet. Add them under Mountain Passes in the admin.</p>
 			<?php endif; ?>
-			<p class="pass-disclaimer muted">Statuses are a guide only. Always check <a class="orange" href="https://www.cotrip.org" target="_blank" rel="noopener">cotrip.org</a> for current closures and chain laws before you ride.</p>
+			<?php if ( $note ) : ?><p class="pass-disclaimer muted"><?php echo wp_kses_post( $note ); ?></p><?php endif; ?>
 		</div>
 	</section>
 </main>
