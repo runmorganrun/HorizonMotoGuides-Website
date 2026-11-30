@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HM_VERSION', '1.0.0' );
+define( 'HM_VERSION', '1.1.0' );
 define( 'HM_DIR', get_template_directory() );
 
 require HM_DIR . '/inc/helpers.php';
@@ -16,6 +16,7 @@ require HM_DIR . '/inc/fields.php';
 require HM_DIR . '/inc/customizer.php';
 require HM_DIR . '/inc/forms.php';
 require HM_DIR . '/inc/demo-content.php';
+require HM_DIR . '/inc/maintenance.php';
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );

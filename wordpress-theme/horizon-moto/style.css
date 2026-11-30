@@ -2,7 +2,7 @@
 Theme Name: Horizon Moto Guides
 Theme URI: https://github.com/runmorganrun/HorizonMotoGuides-Website
 Description: Custom theme for Horizon Moto Guides: guided motorcycle tours in the Colorado Rockies. Tours, routes, guides, mountain passes and page sections are editable in WordPress admin.
-Version: 1.0.0
+Version: 1.1.0
 Requires at least: 6.0
 Requires PHP: 7.4
 Text Domain: horizon-moto
@@ -285,3 +285,29 @@ img { display: block; width: 100%; }
 .dashboard-action + .dashboard-action { margin-top: 12px; }
 a.card-image { display: block; }
 .card h3 a:hover { color: var(--orange); }
+
+/* Maintenance page (maintenance.php) */
+.maint { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; background: linear-gradient(90deg, rgba(10,12,14,.86), rgba(10,12,14,.5) 60%, rgba(10,12,14,.32)), linear-gradient(0deg, var(--bg), transparent 45%), var(--hero-image) center 48% / cover; }
+.maint-top { padding: 28px 0; }
+.maint-top .brand { font-size: 24.7px; }
+.maint-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 0 60px; }
+.maint-main > * { max-width: 640px; }
+.maint h1 { margin: 20px 0 14px; font-family: var(--serif); font-size: clamp(40px, 6.5vw, 72px); line-height: 1; letter-spacing: -2px; }
+.maint-message p { margin: 0 0 10px; color: #c1c8d1; font-size: 16px; line-height: 1.7; }
+.maint-countdown { margin-top: 30px; }
+.maint-units { display: grid; grid-template-columns: repeat(4, minmax(0, 104px)); gap: 12px; }
+.maint-unit { padding: 18px 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: rgba(25,28,33,.82); backdrop-filter: blur(8px); text-align: center; }
+.maint-unit strong { display: block; color: var(--orange); font-family: var(--serif); font-size: clamp(30px, 4.5vw, 44px); font-variant-numeric: tabular-nums; line-height: 1; }
+.maint-unit span { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+.maint-when, .maint-done { margin: 14px 0 0; color: var(--muted); font-size: 12px; letter-spacing: .3px; }
+.maint-done { color: var(--text); font-size: 14px; }
+.maint-contact { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.maint-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.maint-foot a { margin-left: 16px; }
+.maint-foot a:hover { color: var(--orange); }
+@media (max-width: 680px) {
+  .maint-top .brand { font-size: 20px; }
+  .maint-units { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .maint-unit { padding: 14px 4px 11px; }
+  .maint-unit span { font-size: 8.5px; letter-spacing: .6px; }
+}

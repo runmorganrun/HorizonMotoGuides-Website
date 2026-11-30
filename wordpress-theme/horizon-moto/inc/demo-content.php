@@ -620,52 +620,115 @@ Lands End Road | An optional gravel spur to an overlook on the mesa\'s western r
 }
 
 /**
- * One-time import of the original site's content when the theme is first activated.
- * Re-running is safe: anything that already exists is skipped.
+ * Import the original site's content. Runs automatically when the theme is activated,
+ * and can be re-run any time from Appearance → Horizon Moto Setup.
+ * Safe to re-run: nothing that already exists is duplicated or overwritten.
+ *
+ * Returns a list of human-readable results.
  */
-add_action( 'after_switch_theme', 'hm_import_demo_content' );
-
-function hm_import_demo_content() {
+add_action( 'after_switch_theme', function () {
 	if ( get_option( 'hm_demo_imported' ) || ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$data = hm_demo_data();
+	$report = hm_import_demo_content();
+	set_transient( 'hm_import_report', $report, HOUR_IN_SECONDS );
+} );
 
-	// Pages.
+/** Find a page by slug, ignoring trashed pages. */
+function hm_find_page( $slug ) {
+	$found = get_posts( array(
+		'post_type'      => 'page',
+		'name'           => $slug,
+		'post_status'    => array( 'publish', 'private', 'draft', 'pending', 'future' ),
+		'posts_per_page' => 1,
+	) );
+	return $found ? $found[0] : null;
+}
+
+function hm_import_demo_content() {
+	$data   = hm_demo_data();
+	$report = array();
+
+	// Pages: create missing ones; give existing ones the right template and any empty section fields.
 	$page_ids = array();
 	foreach ( $data['pages'] as $key => $page ) {
-		$existing = get_page_by_path( $page['slug'] );
-		if ( $existing ) {
-			$page_ids[ $key ] = $existing->ID;
-			continue;
-		}
 		$meta = array();
 		foreach ( $page['meta'] as $k => $v ) {
 			$meta[ '_hm_' . $k ] = $v;
 		}
-		$page_ids[ $key ] = wp_insert_post( array(
-			'post_type'     => 'page',
-			'post_status'   => isset( $page['status'] ) ? $page['status'] : 'publish',
-			'post_title'    => $page['title'],
-			'post_name'     => $page['slug'],
-			'post_content'  => $page['content'],
-			'page_template' => $page['template'],
-			'meta_input'    => $meta,
-		) );
-	}
-	update_option( 'show_on_front', 'page' );
-	update_option( 'page_on_front', $page_ids['home'] );
-	update_option( 'page_for_posts', $page_ids['blog'] );
-
-	// Tours, routes, guides, passes.
-	$types = array( 'tours' => 'hm_tour', 'routes' => 'hm_route', 'guides' => 'hm_guide', 'passes' => 'hm_pass' );
-	foreach ( $types as $key => $post_type ) {
-		$has_any = get_posts( array( 'post_type' => $post_type, 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids' ) );
-		if ( $has_any ) {
+		$existing = hm_find_page( $page['slug'] );
+		if ( $existing ) {
+			$page_ids[ $key ] = $existing->ID;
+			$changed          = array();
+			if ( $page['template'] && get_page_template_slug( $existing->ID ) !== $page['template'] ) {
+				update_post_meta( $existing->ID, '_wp_page_template', $page['template'] );
+				$changed[] = 'template';
+			}
+			foreach ( $meta as $k => $v ) {
+				if ( '' === (string) get_post_meta( $existing->ID, $k, true ) ) {
+					update_post_meta( $existing->ID, $k, $v );
+					$changed['sections'] = 'section content';
+				}
+			}
+			if ( '' === trim( $existing->post_content ) && '' !== $page['content'] ) {
+				wp_update_post( array( 'ID' => $existing->ID, 'post_content' => $page['content'] ) );
+				$changed[] = 'intro text';
+			}
+			if ( isset( $page['status'] ) && $existing->post_status !== $page['status'] ) {
+				wp_update_post( array( 'ID' => $existing->ID, 'post_status' => $page['status'] ) );
+				$changed[] = 'visibility';
+			}
+			$report[] = $changed
+				? sprintf( 'Updated existing page "%s" (%s).', get_the_title( $existing ), implode( ', ', array_values( $changed ) ) )
+				: sprintf( 'Page "%s" already set up.', get_the_title( $existing ) );
 			continue;
 		}
+		$id = wp_insert_post( array(
+			'post_type'    => 'page',
+			'post_status'  => isset( $page['status'] ) ? $page['status'] : 'publish',
+			'post_title'   => $page['title'],
+			'post_name'    => $page['slug'],
+			'post_content' => $page['content'],
+			'meta_input'   => $meta,
+		), true );
+		if ( is_wp_error( $id ) ) {
+			$report[] = sprintf( 'Could not create page "%s": %s', $page['title'], $id->get_error_message() );
+			continue;
+		}
+		if ( $page['template'] ) {
+			update_post_meta( $id, '_wp_page_template', $page['template'] );
+		}
+		$page_ids[ $key ] = $id;
+		$report[]         = sprintf( 'Created page "%s".', $page['title'] );
+	}
+	if ( ! empty( $page_ids['home'] ) && ! empty( $page_ids['blog'] ) ) {
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $page_ids['home'] );
+		update_option( 'page_for_posts', $page_ids['blog'] );
+		$report[] = 'Set Home as the homepage and Blog as the posts page.';
+	}
+
+	// Tours, routes, guides, passes: only imported when that type is empty.
+	$types = array(
+		'tours'  => array( 'hm_tour', 'tours' ),
+		'routes' => array( 'hm_route', 'top routes' ),
+		'guides' => array( 'hm_guide', 'guides' ),
+		'passes' => array( 'hm_pass', 'mountain passes' ),
+	);
+	foreach ( $types as $key => $type ) {
+		list( $post_type, $label ) = $type;
+		if ( ! post_type_exists( $post_type ) ) {
+			$report[] = sprintf( 'Skipped %s: content type not registered.', $label );
+			continue;
+		}
+		$has_any = get_posts( array( 'post_type' => $post_type, 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids' ) );
+		if ( $has_any ) {
+			$report[] = sprintf( 'Skipped %s: some already exist.', $label );
+			continue;
+		}
+		$made = 0;
 		foreach ( $data[ $key ] as $i => $item ) {
-			wp_insert_post( array(
+			$id = wp_insert_post( array(
 				'post_type'   => $post_type,
 				'post_status' => 'publish',
 				'post_title'  => $item['title'],
@@ -673,18 +736,20 @@ function hm_import_demo_content() {
 				'menu_order'  => $i,
 				'meta_input'  => hm_demo_meta( $item['meta'], 'routes' === $key ? 1200 : 900 ),
 			) );
+			$made += $id ? 1 : 0;
 		}
+		$report[] = sprintf( 'Added %d %s.', $made, $label );
 	}
 
-	// Blog articles (only if the site has no posts besides the default "Hello world!").
-	$post_count = (int) wp_count_posts( 'post' )->publish;
-	if ( $post_count <= 1 ) {
+	// Blog articles: only when the site has no posts besides the default "Hello world!".
+	if ( (int) wp_count_posts( 'post' )->publish <= 1 ) {
+		$made = 0;
 		foreach ( array_reverse( $data['posts'] ) as $i => $item ) {
 			$cat = term_exists( $item['category'], 'category' );
 			if ( ! $cat ) {
 				$cat = wp_insert_term( $item['category'], 'category' );
 			}
-			wp_insert_post( array(
+			$id = wp_insert_post( array(
 				'post_type'     => 'post',
 				'post_status'   => 'publish',
 				'post_title'    => $item['title'],
@@ -694,41 +759,53 @@ function hm_import_demo_content() {
 				'post_date'     => gmdate( 'Y-m-d H:i:s', time() - ( count( $data['posts'] ) - $i ) * DAY_IN_SECONDS ),
 				'meta_input'    => hm_demo_meta( $item['meta'], 900 ),
 			) );
+			$made += $id ? 1 : 0;
 		}
 		$hello = get_page_by_path( 'hello-world', OBJECT, 'post' );
 		if ( $hello ) {
 			wp_trash_post( $hello->ID );
 		}
+		$report[] = sprintf( 'Added %d blog articles.', $made );
+	} else {
+		$report[] = 'Skipped blog articles: the site already has posts.';
 	}
 
 	// Main menu.
 	$locations = get_theme_mod( 'nav_menu_locations', array() );
-	if ( empty( $locations['primary'] ) && ! wp_get_nav_menu_object( 'Main menu' ) ) {
-		$menu_id = wp_create_nav_menu( 'Main menu' );
+	if ( empty( $locations['primary'] ) ) {
+		$menu    = wp_get_nav_menu_object( 'Main menu' );
+		$menu_id = $menu ? $menu->term_id : wp_create_nav_menu( 'Main menu' );
 		if ( ! is_wp_error( $menu_id ) ) {
-			$labels = array( 'tours' => 'Tours', 'booking' => 'Booking', 'blog' => 'Blog', 'guides' => 'Guides', 'suggest' => 'Suggest a Ride' );
-			foreach ( $labels as $key => $label ) {
-				wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'     => $label,
-					'menu-item-object'    => 'page',
-					'menu-item-object-id' => $page_ids[ $key ],
-					'menu-item-type'      => 'post_type',
-					'menu-item-status'    => 'publish',
-				) );
+			if ( ! $menu ) {
+				$labels = array( 'tours' => 'Tours', 'booking' => 'Booking', 'blog' => 'Blog', 'guides' => 'Guides', 'suggest' => 'Suggest a Ride' );
+				foreach ( $labels as $key => $label ) {
+					if ( empty( $page_ids[ $key ] ) ) {
+						continue;
+					}
+					wp_update_nav_menu_item( $menu_id, 0, array(
+						'menu-item-title'     => $label,
+						'menu-item-object'    => 'page',
+						'menu-item-object-id' => $page_ids[ $key ],
+						'menu-item-type'      => 'post_type',
+						'menu-item-status'    => 'publish',
+					) );
+				}
 			}
 			$locations['primary'] = $menu_id;
 			set_theme_mod( 'nav_menu_locations', $locations );
+			$report[] = 'Set up the main menu.';
 		}
 	}
 
 	// Pretty links (needed for /route/... pages) if the site still uses the default "Plain" setting.
 	if ( '' === get_option( 'permalink_structure' ) ) {
 		update_option( 'permalink_structure', '/%postname%/' );
+		$report[] = 'Switched permalinks to "Post name".';
 	}
 	flush_rewrite_rules();
 
 	update_option( 'hm_demo_imported', 1 );
-	set_transient( 'hm_demo_notice', 1, MINUTE_IN_SECONDS * 10 );
+	return $report;
 }
 
 /** Convert demo meta to _hm_ keys; "photo" becomes a stock image URL. */
@@ -744,12 +821,101 @@ function hm_demo_meta( $meta, $width ) {
 	return $out;
 }
 
+/** What the setup screen checks: theme pages and content counts. */
+function hm_setup_status() {
+	$data  = hm_demo_data();
+	$pages = array();
+	foreach ( $data['pages'] as $key => $page ) {
+		$found = hm_find_page( $page['slug'] );
+		$ok    = $found && ( ! $page['template'] || get_page_template_slug( $found->ID ) === $page['template'] );
+		if ( 'home' === $key ) {
+			$ok = $ok && (int) get_option( 'page_on_front' ) === $found->ID;
+		} elseif ( 'blog' === $key ) {
+			$ok = $ok && (int) get_option( 'page_for_posts' ) === $found->ID;
+		}
+		$pages[] = array( $page['title'], $found, $ok );
+	}
+	$counts = array();
+	foreach ( array( 'hm_tour' => 'Tours', 'hm_route' => 'Top Routes', 'hm_guide' => 'Guides', 'hm_pass' => 'Mountain Passes', 'post' => 'Blog articles' ) as $type => $label ) {
+		$counts[ $label ] = post_type_exists( $type ) ? (int) wp_count_posts( $type )->publish : 0;
+	}
+	return array( $pages, $counts );
+}
+
+function hm_setup_needed() {
+	list( $pages ) = hm_setup_status();
+	foreach ( $pages as $p ) {
+		if ( ! $p[2] ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/* ----- Appearance → Horizon Moto Setup ----- */
+
+add_action( 'admin_menu', function () {
+	add_theme_page( 'Horizon Moto Setup', 'Horizon Moto Setup', 'manage_options', 'hm-setup', 'hm_render_setup_page' );
+} );
+
+add_action( 'admin_post_hm_run_import', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'hm_run_import' ) ) {
+		wp_die( 'Not allowed.' );
+	}
+	set_transient( 'hm_import_report', hm_import_demo_content(), HOUR_IN_SECONDS );
+	wp_safe_redirect( admin_url( 'themes.php?page=hm-setup' ) );
+	exit;
+} );
+
+function hm_render_setup_page() {
+	list( $pages, $counts ) = hm_setup_status();
+	$report                 = get_transient( 'hm_import_report' );
+	delete_transient( 'hm_import_report' );
+	echo '<div class="wrap"><h1>Horizon Moto Setup</h1>';
+	if ( $report ) {
+		echo '<div class="notice notice-success"><p><strong>Import finished:</strong></p><ul style="list-style:disc;margin-left:20px">';
+		foreach ( $report as $line ) {
+			echo '<li>' . esc_html( $line ) . '</li>';
+		}
+		echo '</ul></div>';
+	}
+	echo '<p>This screen checks that the theme\'s pages and content are in place. Running the import adds anything missing. It never deletes or overwrites what you have edited.</p>';
+	echo '<h2>Pages</h2><table class="widefat striped" style="max-width:720px"><thead><tr><th>Page</th><th>Status</th><th></th></tr></thead><tbody>';
+	foreach ( $pages as $p ) {
+		list( $title, $found, $ok ) = $p;
+		$status = $ok ? '✅ Ready' : ( $found ? '⚠️ Exists, needs setup' : '❌ Missing' );
+		$link   = $found ? '<a href="' . esc_url( get_edit_post_link( $found->ID ) ) . '">Edit</a>' : '';
+		echo '<tr><td>' . esc_html( $title ) . '</td><td>' . esc_html( $status ) . '</td><td>' . wp_kses_post( $link ) . '</td></tr>';
+	}
+	echo '</tbody></table><h2>Content</h2><table class="widefat striped" style="max-width:720px"><tbody>';
+	foreach ( $counts as $label => $n ) {
+		echo '<tr><td>' . esc_html( $label ) . '</td><td>' . (int) $n . ' published</td></tr>';
+	}
+	echo '</tbody></table>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:20px">';
+	echo '<input type="hidden" name="action" value="hm_run_import">';
+	wp_nonce_field( 'hm_run_import' );
+	submit_button( 'Run import / repair', 'primary', 'submit', false );
+	echo '</form></div>';
+}
+
+/* Nudge admins to the setup screen when theme pages are missing or not set up. */
 add_action( 'admin_notices', function () {
-	if ( ! get_transient( 'hm_demo_notice' ) ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	delete_transient( 'hm_demo_notice' );
-	echo '<div class="notice notice-success is-dismissible"><p><strong>Horizon Moto Guides:</strong> your tours, routes, guides, mountain passes, articles and pages have been added. Edit them from the admin menu, and set your form email under Appearance → Customize → Horizon Moto Settings.</p></div>';
+	$screen = get_current_screen();
+	if ( $screen && 'appearance_page_hm-setup' === $screen->id ) {
+		return;
+	}
+	$report = get_transient( 'hm_import_report' );
+	if ( $report ) {
+		echo '<div class="notice notice-success is-dismissible"><p><strong>Horizon Moto Guides:</strong> content import finished. <a href="' . esc_url( admin_url( 'themes.php?page=hm-setup' ) ) . '">See what was added</a>.</p></div>';
+		return;
+	}
+	if ( hm_setup_needed() ) {
+		echo '<div class="notice notice-warning"><p><strong>Horizon Moto Guides:</strong> some theme pages are missing or not set up yet. <a href="' . esc_url( admin_url( 'themes.php?page=hm-setup' ) ) . '">Open Horizon Moto Setup</a> to fix this in one click.</p></div>';
+	}
 } );
 
 /** Make sure route links work after the theme registers its content types. */
