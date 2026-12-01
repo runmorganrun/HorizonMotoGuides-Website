@@ -562,7 +562,7 @@ Lands End Road | An optional gravel spur to an overlook on the mesa\'s western r
 		),
 		'posts' => array(
 			array(
-				'title' => 'Meet the Guides ROCKYRIDE Team Bios',
+				'title' => 'Meet the Guides Horizon Moto Guides Team Bios',
 				'category' => 'Guides',
 				'excerpt' => 'Get to know the experienced riders who will lead your tours, their favorite routes, and why they love the Rockies.',
 				'meta' => array(
