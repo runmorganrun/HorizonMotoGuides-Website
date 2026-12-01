@@ -16,7 +16,7 @@ function hm_customizer_settings() {
 				'phone'        => array( 'Phone', '+1 (719) 459-5456', 'text' ),
 				'email'        => array( 'Public email', 'rides@horizonmotoguides.com', 'email' ),
 				'hours'        => array( 'Hours', 'Daily: 8:00 AM – 6:00 PM MST', 'text' ),
-				'support_line' => array( 'Booking page support line', '555-HORIZON', 'text' ),
+				'support_line' => array( 'Booking page support line', '719-459-5456', 'text', 'Phone number shown in the Tour Support box on the Booking page. Leave blank to hide it.' ),
 			),
 		),
 		'footer'  => array(
@@ -78,6 +78,18 @@ add_action( 'customize_register', function ( $wp_customize ) {
 			) );
 		}
 	}
+} );
+
+/* One-time update: replace the old placeholder support line (or a blank one) with the real number. */
+add_action( 'init', function () {
+	if ( get_option( 'hm_support_line_updated' ) ) {
+		return;
+	}
+	$current = get_theme_mod( 'hm_support_line', null );
+	if ( null !== $current && ( '' === trim( $current ) || '555-HORIZON' === trim( $current ) ) ) {
+		set_theme_mod( 'hm_support_line', '719-459-5456' );
+	}
+	update_option( 'hm_support_line_updated', 1 );
 } );
 
 /** Customizer value with the default from the settings list. */

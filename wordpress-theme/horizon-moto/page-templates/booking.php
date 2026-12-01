@@ -136,7 +136,8 @@ $selected = isset( $_GET['tour'] ) ? sanitize_title( wp_unslash( $_GET['tour'] )
 				<div class="panel">
 					<h3>Tour Support</h3>
 					<p>Need help choosing a tour or coordinating a group ride?</p>
-					<p>Support line: <strong><?php echo esc_html( hm_setting( 'support_line' ) ); ?></strong><br><?php echo esc_html( hm_setting( 'hours' ) ); ?></p>
+					<?php $support = trim( hm_setting( 'support_line' ) ); ?>
+					<p><?php if ( $support ) : ?>Support line: <strong><a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $support ) ); ?>"><?php echo esc_html( $support ); ?></a></strong><br><?php endif; ?><?php echo esc_html( hm_setting( 'hours' ) ); ?></p>
 					<a class="button" href="mailto:<?php echo esc_attr( antispambot( hm_setting( 'email' ) ) ); ?>">Contact the team</a>
 				</div>
 			</div>
